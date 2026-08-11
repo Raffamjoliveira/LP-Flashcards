@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepStudy.AI — Gerador de Flashcards Ilimitados para o AnkiDroid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070B10;
+  --bg-2:#0C121A;
+  --card:#111A24;
+  --card-2:#0F1720;
+  --line:rgba(255,255,255,.09);
+  --line-2:rgba(255,255,255,.14);
+  --txt:#F2F6FA;
+  --muted:#8FA0B2;
+  --green:#22C55E;
+  --green-2:#16A34A;
+  --green-soft:rgba(34,197,94,.12);
+  --blue:#1D4ED8;
+  --blue-soft:rgba(37,99,235,.14);
+  --red:#EF4444;
+  --amber:#FBBF24;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+.narrow{max-width:900px;margin:0 auto;padding:0 20px}
+section{padding:88px 0}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em}
+h1{font-size:clamp(2rem,5.2vw,3.4rem);font-weight:800}
+h2{font-size:clamp(1.6rem,3.6vw,2.5rem);font-weight:800}
+h3{font-size:1.05rem;font-weight:700}
+p{color:var(--muted)}
+.center{text-align:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--green);background:var(--green-soft);
+  border:1px solid rgba(34,197,94,.25);border-radius:999px;padding:7px 16px;
+}
+.lead{font-size:1.08rem;max-width:640px;margin:18px auto 0}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--green);color:#04140A;font-weight:700;font-size:.98rem;
+  padding:15px 30px;border-radius:12px;text-decoration:none;border:0;cursor:pointer;
+  transition:transform .15s ease,background .15s ease;
+}
+.btn:hover{background:#2EE06B;transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--txt);border:1px solid var(--line-2)}
+.btn-ghost:hover{background:rgba(255,255,255,.06)}
+.btn-block{width:100%}
+.micro{font-size:.82rem;color:var(--muted);margin-top:16px}
+.micro span{margin:0 10px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+
+/* ---------- 0. urgência ---------- */
+.urgency{
+  background:linear-gradient(90deg,#DC2626,#EA580C);
+  text-align:center;font-size:.78rem;font-weight:700;letter-spacing:.04em;
+  padding:9px 16px;position:relative;z-index:60;
+}
+.urgency b{font-variant-numeric:tabular-nums}
+
+/* ---------- 1. nav ---------- */
+nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(7,11,16,.86);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:66px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.02rem;letter-spacing:-.02em}
+.logo-mark{width:26px;height:26px;border-radius:8px;background:var(--green);display:grid;place-items:center;font-size:.85rem}
+.nav-links{display:flex;gap:30px}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:500}
+.nav-links a:hover{color:var(--txt)}
+.nav .btn{padding:10px 20px;font-size:.87rem}
+
+/* ---------- 2. hero ---------- */
+.hero{padding:76px 0 60px;text-align:center;position:relative;overflow:hidden}
+.hero::after{
+  content:"";position:absolute;top:-180px;left:50%;transform:translateX(-50%);
+  width:760px;height:420px;background:radial-gradient(ellipse,rgba(34,197,94,.14),transparent 68%);
+  pointer-events:none;
+}
+.pre-h1{
+  margin-top:26px;font-size:clamp(1rem,2.1vw,1.28rem);font-weight:700;
+  color:#C3D3E2;letter-spacing:-.01em;position:relative;z-index:2;
+}
+.pre-h1 em{font-style:normal;color:var(--green);font-weight:800}
+.hero h1{margin:10px auto 0;max-width:880px}
+.hero h1 em{font-style:normal;color:var(--green)}
+.hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px;position:relative;z-index:2}
+
+/* emoji deck */
+.deck{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:52px;position:relative;z-index:2}
+.fcard{
+  width:172px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:20px 16px;text-align:left;
+}
+.fcard .emo{font-size:1.5rem;letter-spacing:2px}
+.fcard .q{font-size:.82rem;font-weight:600;margin-top:12px;line-height:1.4}
+.fcard .a{font-size:.75rem;color:var(--muted);margin-top:8px;line-height:1.45}
+.fcard:nth-child(1){transform:rotate(-3deg)}
+.fcard:nth-child(3){transform:rotate(3deg)}
+
+/* ---------- marquee ---------- */
+.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0;overflow:hidden}
+.strip-label{text-align:center;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.track{display:flex;gap:52px;width:max-content;animation:slide 26s linear infinite}
+.track span{font-size:.9rem;font-weight:700;letter-spacing:.1em;color:rgba(255,255,255,.4);white-space:nowrap}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ---------- grids ---------- */
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:36px}
+
+/* ---------- depoimentos ---------- */
+.stars{color:var(--amber);font-size:.85rem;letter-spacing:2px}
+.quote{font-size:.9rem;color:var(--muted);margin-top:14px;line-height:1.6}
+.who{display:flex;align-items:center;gap:11px;margin-top:18px}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#334155,#1E293B);display:grid;place-items:center;font-size:.8rem;font-weight:700;color:var(--muted)}
+.who b{font-size:.85rem;display:block}
+.badge-ok{font-size:.62rem;font-weight:800;color:var(--green);letter-spacing:.1em;text-transform:uppercase}
+
+/* ---------- pergunta ---------- */
+.qbox{
+  background:var(--blue-soft);border:1px solid rgba(59,130,246,.3);
+  border-radius:var(--r);padding:32px;text-align:center;
+  font-size:clamp(1.05rem,2.1vw,1.4rem);font-weight:600;color:#DBEAFE;line-height:1.45;
+}
+
+/* ---------- comparativo ---------- */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:36px}
+.col-head{padding:16px 22px;font-weight:800;font-size:.92rem;display:flex;align-items:center;gap:8px}
+.col-bad .col-head{background:rgba(239,68,68,.12);color:#FCA5A5;border-bottom:1px solid var(--line)}
+.col-good .col-head{background:rgba(34,197,94,.14);color:#86EFAC;border-bottom:1px solid var(--line)}
+.col-good{background:rgba(34,197,94,.03);border-left:1px solid var(--line)}
+.crow{padding:15px 22px;font-size:.88rem;border-bottom:1px solid var(--line);color:var(--muted)}
+.crow:last-child{border-bottom:0}
+.crow b{color:var(--txt);font-size:1.28rem;font-weight:800;display:block;font-variant-numeric:tabular-nums}
+.kicker{text-align:center;margin-top:28px;font-size:1.02rem;font-weight:600;color:var(--txt)}
+
+/* ---------- planos ---------- */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px;align-items:start}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 24px;position:relative}
+.plan.pop{border-color:rgba(34,197,94,.5);background:var(--card-2)}
+.plan.elite{background:linear-gradient(180deg,rgba(34,197,94,.16),rgba(34,197,94,.04));border-color:rgba(34,197,94,.4)}
+.tag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--green);color:#04140A;font-size:.63rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:5px 14px;border-radius:999px;white-space:nowrap}
+.plan h3{font-size:1.02rem}
+.plan .sub{font-size:.78rem;color:var(--muted);margin-top:7px;min-height:34px}
+.old{font-size:.8rem;color:var(--muted);text-decoration:line-through;margin-top:18px}
+.price{font-size:2.1rem;font-weight:900;letter-spacing:-.03em;margin-top:2px}
+.price small{font-size:.8rem;font-weight:600;color:var(--muted);letter-spacing:0}
+.total{font-size:.72rem;color:var(--muted);margin-top:4px}
+.feats{list-style:none;margin-top:22px;display:flex;flex-direction:column;gap:11px}
+.feats li{font-size:.83rem;color:var(--muted);display:flex;gap:9px;align-items:flex-start;line-height:1.45}
+.feats li::before{content:"✓";color:var(--green);font-weight:800;flex-shrink:0}
+.feats li.hero-feat{color:var(--txt);font-weight:700}
+.plan .btn{margin-top:24px}
+
+/* ---------- checklist ---------- */
+.checks{display:flex;flex-direction:column;gap:14px}
+.checks li{list-style:none;display:flex;gap:11px;font-size:.92rem;color:var(--muted);align-items:flex-start;line-height:1.5}
+.checks li .e{flex-shrink:0;font-size:1.08rem;line-height:1.3;width:1.5em;text-align:center}
+.payoff{margin-top:40px;text-align:center}
+.payoff p{color:var(--amber);font-weight:600;font-size:1rem}
+
+/* ---------- ideal / não ideal ---------- */
+.icon-sq{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:1.1rem;margin-bottom:16px}
+.no .icon-sq{background:rgba(239,68,68,.12)}
+.card p{font-size:.86rem;margin-top:10px}
+
+/* ---------- vs IA ---------- */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:36px}
+.vs .card h3{color:var(--muted);font-size:.95rem}
+.vs .win{background:linear-gradient(180deg,rgba(34,197,94,.18),rgba(34,197,94,.05));border-color:rgba(34,197,94,.4)}
+.vs .win h3{color:var(--green)}
+.vs .win p{color:#D7F5E3}
+.vs .win .punch{color:#fff;font-weight:700;margin-top:12px;font-size:.9rem}
+
+/* ---------- bônus ---------- */
+.stack{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 26px;margin-top:40px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 0;border-bottom:1px solid var(--line)}
+.srow-l{display:flex;gap:13px;align-items:flex-start}
+.srow-l .ico{font-size:1.05rem;line-height:1.4}
+.srow-l b{font-size:.92rem;font-weight:600;display:block}
+.srow-l small{color:var(--muted);font-size:.78rem}
+.srow-v{color:var(--muted);font-size:.9rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.srow.sum{border-bottom:0;padding:22px 0}
+.srow.sum b{font-size:1rem;font-weight:800}
+.srow.sum .srow-v{color:var(--red);font-size:1.3rem;font-weight:800;text-decoration:line-through}
+.frac{text-align:center;margin-top:24px;font-size:1rem;color:var(--txt);font-weight:600}
+
+/* ---------- faq ---------- */
+.faq{margin-top:40px;display:flex;flex-direction:column;gap:10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 22px}
+summary{cursor:pointer;list-style:none;padding:19px 0;font-size:.93rem;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"⌄";color:var(--muted);font-size:1.1rem;transition:transform .2s;flex-shrink:0}
+details[open] summary::after{transform:rotate(180deg)}
+details p{font-size:.88rem;padding-bottom:20px;border-top:1px solid var(--line);padding-top:16px}
+
+/* ---------- final ---------- */
+.final{background:linear-gradient(180deg,transparent,rgba(34,197,94,.07));text-align:center}
+.final h2{max-width:720px;margin:0 auto}
+.legal{font-size:.72rem;color:#5C6B7A;max-width:620px;margin:26px auto 0;line-height:1.6}
+footer{border-top:1px solid var(--line);padding:36px 0;text-align:center}
+footer a{color:var(--muted);text-decoration:none;font-size:.84rem;margin:0 14px}
+footer a:hover{color:var(--txt)}
+.copy{font-size:.74rem;color:#4A5764;margin-top:20px}
+
+@media(max-width:860px){
+  section{padding:62px 0}
+  .g3,.plans,.g2,.vs{grid-template-columns:1fr}
+  .compare{grid-template-columns:1fr}
+  .col-good{border-left:0;border-top:1px solid var(--line)}
+  .nav-links{display:none}
+  .fcard:nth-child(n){transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:6px}
+</style>
+</head>
+<body>
+
+<!-- 0. URGÊNCIA -->
+<div class="urgency">⚡ Oferta por tempo limitado — <b id="clock">14:37</b></div>
+
+<!-- 1. NAV -->
+<nav>
+  <div class="wrap nav-in">
+    <div class="logo"><span class="logo-mark">🧠</span> DeepStudy<span style="color:var(--green)">.AI</span></div>
+    <div class="nav-links">
+      <a href="#como">Como funciona</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#depoimentos">Depoimentos</a>
+      <a href="#planos">Planos</a>
+    </div>
+    <a href="#planos" class="btn">Começar agora</a>
+  </div>
+</nav>
+
+<!-- 2. HERO -->
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">🔥 Oferta válida para as próximas 100 assinaturas</span>
+    <p class="pre-h1">Você leva 2 horas montando flashcards. A DeepStudy leva <em>8 segundos</em>.</p>
+    <h1>Gerador de Flashcards Ilimitados para o <em>AnkiDroid</em></h1>
+    <p class="lead">Adicione o PDF ou o assunto que você quer memorizar. A IA monta o baralho inteiro — perguntas e respostas com emojis para facilitar a memorização. Depois você envia para o AnkiDroid ou estuda direto na plataforma. Simples e prático.</p>
+    <div class="hero-cta">
+      <a href="#planos" class="btn">Gerar meus flashcards agora</a>
+      <a href="#como" class="btn btn-ghost">Ver como funciona</a>
+    </div>
+    <p class="micro"><span>✓ Acesso imediato</span><span>✓ Cancele quando quiser</span></p>
+
+    <div class="deck">
+      <div class="fcard">
+        <div class="emo">⚖️👤🚫</div>
+        <div class="q">O que é o princípio da impessoalidade?</div>
+        <div class="a">A Administração age sem favorecer ou prejudicar pessoas — o ato é do órgão, não do agente.</div>
+      </div>
+      <div class="fcard">
+        <div class="emo">📜🔒⏳</div>
+        <div class="q">Prazo decadencial para anular ato administrativo favorável</div>
+        <div class="a">5 anos, contados da data em que o ato foi praticado, salvo comprovada má-fé.</div>
+      </div>
+      <div class="fcard">
+        <div class="emo">🏛️💰📊</div>
+        <div class="q">Quem julga as contas do Presidente da República?</div>
+        <div class="a">O Congresso Nacional, com parecer prévio do TCU em 60 dias.</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- 3. BANCAS -->
+<div class="strip">
+  <div class="strip-label">Nossos alunos aprovaram em</div>
+  <div class="track">
+    <span>RECEITA FEDERAL</span><span>BANCO CENTRAL</span><span>TJ-SP</span><span>MPU</span><span>INSS</span><span>POLÍCIA FEDERAL</span>
+    <span>RECEITA FEDERAL</span><span>BANCO CENTRAL</span><span>TJ-SP</span><span>MPU</span><span>INSS</span><span>POLÍCIA FEDERAL</span>
+  </div>
+</div>
+
+<!-- 4/5. DEPOIMENTOS -->
+<section id="depoimentos">
+  <div class="wrap">
+    <h2 class="center">Quem usa, recomenda</h2>
+    <div class="g3">
+      <div class="card">
+        <div class="stars">★★★★★</div>
+        <p class="quote">Eu perdia a noite de domingo inteira montando card. Agora monto o baralho da semana toda em 10 minutos e uso o resto do tempo revisando.</p>
+        <div class="who"><div class="avatar">CD</div><div><b>Carla D.</b><span class="badge-ok">Aprovada</span></div></div>
+      </div>
+      <div class="card">
+        <div class="stars">★★★★★</div>
+        <p class="quote">Achei que emoji fosse frescura. Hoje eu lembro do emoji antes de lembrar do texto — e o texto vem junto.</p>
+        <div class="who"><div class="avatar">BS</div><div><b>Bruno S.</b><span class="badge-ok">Aprovado</span></div></div>
+      </div>
+      <div class="card">
+        <div class="stars">★★★★★</div>
+        <p class="quote">Coloco o tópico do edital e o baralho já vem no recorte que a minha banca cobra. Não é card genérico de internet.</p>
+        <div class="who"><div class="avatar">LC</div><div><b>Letícia C.</b><span class="badge-ok">Aprovada</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. PERGUNTA -->
+<section style="padding-top:0">
+  <div class="narrow">
+    <div class="qbox">Você sabe por que um flashcard com emoji fixa mais rápido do que um flashcard só com texto?</div>
+  </div>
+</section>
+
+<!-- 7. MECANISMO + PROVA -->
+<section id="como" style="background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="narrow">
+    <h2 class="center">Seu cérebro guarda imagem melhor do que guarda parágrafo.</h2>
+    <p class="lead center">Texto puro entra por um canal só. Texto + imagem entra por dois — e você fica com dois caminhos para resgatar a mesma informação na hora da prova. Por isso todo card da DeepStudy nasce com emojis: não é enfeite, é uma segunda âncora colada na primeira.</p>
+    <p class="lead center">Só que montar card ilustrado à mão custa caro. Escolher o emoji, escrever a pergunta, escrever a resposta, revisar. Multiplique por 40 cards. Multiplique por 12 disciplinas do edital.</p>
+
+    <div class="compare">
+      <div class="col-bad">
+        <div class="col-head">❌ Do jeito manual</div>
+        <div class="crow">40 flashcards de Direito Administrativo</div>
+        <div class="crow"><b>1h40</b>de digitação, seleção e revisão</div>
+        <div class="crow">Você decide o recorte — e às vezes erra o que a banca cobra</div>
+        <div class="crow">Texto seco, sem âncora visual</div>
+      </div>
+      <div class="col-good">
+        <div class="col-head">✅ Na DeepStudy</div>
+        <div class="crow">40 flashcards de Direito Administrativo</div>
+        <div class="crow"><b>12 segundos</b>do assunto ao baralho pronto</div>
+        <div class="crow">Recorte no padrão semântico que a sua banca repete</div>
+        <div class="crow">Pergunta + resposta + emojis de ancoragem</div>
+      </div>
+    </div>
+
+    <p class="kicker">Fazer flashcards nem sempre é estudar. Revisar flashcards é. 🔁</p>
+  </div>
+</section>
+
+<!-- 10. O QUE FAZ POR VOCÊ -->
+<section id="recursos">
+  <div class="wrap">
+    <h2 class="center">🚀 O que a DeepStudy faz por você</h2>
+    <div class="g2">
+      <ul class="checks">
+        <li><span class="e">⚡</span>Transforma qualquer tópico do edital em baralho pronto, em segundos</li>
+        <li><span class="e">🎨</span>Coloca emojis de ancoragem em cada card, sem você escolher nenhum</li>
+        <li><span class="e">🎯</span>Faz o recorte no padrão que a sua banca cobra, não no genérico</li>
+        <li><span class="e">📲</span>Deixa tudo pronto para você baixar e usar no AnkiDroid, se quiser</li>
+      </ul>
+      <ul class="checks">
+        <li><span class="e">⏱️</span>Devolve as horas que você gastava digitando card</li>
+        <li><span class="e">🔁</span>Mantém sua revisão em dia, disciplina por disciplina</li>
+        <li><span class="e">📈</span>Mostra sua evolução em tempo real</li>
+        <li><span class="e">📅</span>Monta o cronograma que diz qual baralho revisar hoje</li>
+      </ul>
+    </div>
+    <div class="payoff">
+      <p>👉 Você para de produzir material de estudo.</p>
+      <p>👉 Passa a estudar de verdade.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11. IDEAL -->
+<section style="background:var(--bg-2);border-top:1px solid var(--line)">
+  <div class="wrap">
+    <h2 class="center">🎯 Ideal para quem:</h2>
+    <div class="g3">
+      <div class="card">
+        <div class="icon-sq">⏳</div>
+        <h3>Já perdeu tempo demais montando material</h3>
+        <p>Pasta cheia de card pela metade, resumo não terminado, planilha abandonada. O problema nunca foi disciplina — foi o custo de produzir tudo à mão.</p>
+      </div>
+      <div class="card">
+        <div class="icon-sq">🧠</div>
+        <h3>Esquece o que já estudou</h3>
+        <p>Estudou, entendeu, e três semanas depois não lembra. Falta revisão espaçada — e revisão espaçada só existe se o material existir primeiro.</p>
+      </div>
+      <div class="card">
+        <div class="icon-sq">⚡</div>
+        <h3>Estuda com pouco tempo por dia</h3>
+        <p>Quem tem 2 horas por dia não pode gastar 1 montando material. Precisa das 2 revisando.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12. NÃO IDEAL -->
+<section class="no" style="padding-top:0;background:var(--bg-2);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <h2 class="center">🚫 Não é ideal para:</h2>
+    <div class="g3">
+      <div class="card"><div class="icon-sq">✕</div><h3>Quem busca "atalho milagroso"</h3><p>A ferramenta gera o material. Quem revisa é você.</p></div>
+      <div class="card"><div class="icon-sq">✕</div><h3>Quem não revisa o que gera</h3><p>Baralho gerado e nunca aberto não aprova ninguém.</p></div>
+      <div class="card"><div class="icon-sq">✕</div><h3>Quem quer estudar sem consistência</h3><p>Repetição espaçada exige frequência. Não tem versão de fim de semana.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. VS OUTRAS IAs -->
+<section>
+  <div class="narrow">
+    <h2 class="center">🤖 Qual a diferença da DeepStudy para outra IA?</h2>
+    <p class="lead center">Ótima pergunta. A diferença está na Maya, treinada no padrão semântico da sua banca. IAs genéricas devolvem o conteúdo do mundo. A Maya devolve o recorte da sua prova — já no formato de card.</p>
+    <div class="vs">
+      <div class="card">
+        <h3>Outras IAs</h3>
+        <p>Você pede um flashcard e recebe um bloco de texto. Copia, cola, formata, escolhe emoji, repete 40 vezes. Continuou sendo trabalho manual — só mudou de lugar.</p>
+      </div>
+      <div class="card win">
+        <h3>DeepStudy</h3>
+        <p>Baralho pronto, ilustrado, no recorte da sua banca, dentro da plataforma onde você revisa.</p>
+        <p class="punch">Não é genérica. É especializada em aprovação.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14. BÔNUS -->
+<section style="background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="narrow">
+    <p class="center"><span class="eyebrow">💎 Bônus de hoje</span></p>
+    <h2 class="center" style="margin-top:20px">Além dos flashcards, você leva as<br><span style="color:var(--green)">Ferramentas Indispensáveis do Concurseiro</span></h2>
+    <div class="stack">
+      <div class="srow">
+        <div class="srow-l"><span class="ico">📅</span><div><b>Plano + Cronograma Turbo pelo edital da sua banca</b><small>Diz o que estudar hoje. Não é planilha, é ordem de execução.</small></div></div>
+        <div class="srow-v">R$ 497,00</div>
+      </div>
+      <div class="srow">
+        <div class="srow-l"><span class="ico">🔍</span><div><b>Raio-X da Banca</b><small>Os assuntos mais cobrados pela sua banca nos últimos anos.</small></div></div>
+        <div class="srow-v">R$ 197,00</div>
+      </div>
+      <div class="srow">
+        <div class="srow-l"><span class="ico">📝</span><div><b>Simulados ilimitados</b><small>Gerou o baralho? Agora testa se pegou.</small></div></div>
+        <div class="srow-v">R$ 129,90</div>
+      </div>
+      <div class="srow">
+        <div class="srow-l"><span class="ico">💬</span><div><b>Chat 24h de conteúdo</b><small>Qualquer tema do edital, a qualquer hora. Dúvida às 23h não espera.</small></div></div>
+        <div class="srow-v">R$ 97,00</div>
+      </div>
+      <div class="srow sum">
+        <div class="srow-l"><b>Total mensal:</b></div>
+        <div class="srow-v">R$ 920,90</div>
+      </div>
+    </div>
+    <p class="frac">Hoje você paga apenas uma fração disso.</p>
+    <p class="center" style="margin-top:28px;font-size:1rem;color:var(--txt);font-weight:600">Veja quanto custa 👇</p>
+  </div>
+</section>
+
+<!-- PLANOS (logo após a ancoragem) -->
+<section id="planos">
+  <div class="wrap">
+    <h2 class="center">Escolha seu plano.</h2>
+    <p class="lead center">Sem multa. Sem fidelidade. Cancele quando quiser.</p>
+    <div class="plans">
+
+      <div class="plan">
+        <h3>Plano Reta Final — 30 dias</h3>
+        <div class="sub">Acesso imediato. Ideal para quem está no sprint final antes da prova.</div>
+        <div class="old">De R$ 49,90 por</div>
+        <div class="price">R$ 34,90 <small>/mês</small></div>
+        <div class="total">Cobrado R$ 34,90 por 1 mês</div>
+        <ul class="feats">
+          <li class="hero-feat">Flashcards ilimitados com emojis</li>
+          <li>Simulados ilimitados no padrão da banca</li>
+          <li>Plano + Cronograma turbo pelo edital</li>
+          <li>Chat 24h de conteúdo</li>
+          <li>Raio-X da Banca</li>
+          <li>Banco de questões</li>
+          <li>Métricas de desempenho</li>
+        </ul>
+        <a href="#" class="btn btn-ghost btn-block">Quero ser aprovado</a>
+      </div>
+
+      <div class="plan pop">
+        <span class="tag">Mais popular</span>
+        <h3>Plano 90 dias — Edital aberto</h3>
+        <div class="sub">Cobertura completa do ciclo de estudos com o edital na rua.</div>
+        <div class="old">De R$ 34,90 por</div>
+        <div class="price">R$ 19,90 <small>/mês</small></div>
+        <div class="total">Cobrado R$ 59,70 por 3 meses</div>
+        <ul class="feats">
+          <li class="hero-feat">Flashcards ilimitados com emojis</li>
+          <li>Simulados ilimitados no padrão da banca</li>
+          <li>Plano + Cronograma turbo pelo edital</li>
+          <li>Chat 24h de conteúdo</li>
+          <li>Raio-X da Banca</li>
+          <li>Banco de questões</li>
+          <li>Tutor Gemini Pro ilimitado</li>
+          <li>1.000 questões de provas anteriores</li>
+        </ul>
+        <a href="#" class="btn btn-block">Quero ser aprovado</a>
+      </div>
+
+      <div class="plan elite">
+        <span class="tag">É superior</span>
+        <h3>Concurseiro de Elite — 12 meses</h3>
+        <div class="sub">Melhor custo-benefício para quem vai até a aprovação.</div>
+        <div class="old">De R$ 19,90 por</div>
+        <div class="price">R$ 11,90 <small>/mês</small></div>
+        <div class="total">Cobrado R$ 142,80 por 12 meses</div>
+        <ul class="feats">
+          <li class="hero-feat">Flashcards ilimitados com emojis</li>
+          <li>Simulados ilimitados no padrão da banca</li>
+          <li>Plano + Cronograma turbo pelo edital</li>
+          <li>Chat 24h de conteúdo</li>
+          <li>Raio-X da Banca</li>
+          <li>Banco de questões</li>
+          <li>Tutor Gemini Pro ilimitado</li>
+          <li>Métricas de desempenho</li>
+        </ul>
+        <a href="#" class="btn btn-block">Quero ser aprovado</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 16. FAQ -->
+<section style="background:var(--bg-2);border-top:1px solid var(--line)">
+  <div class="narrow">
+    <h2 class="center">Perguntas frequentes</h2>
+    <div class="faq">
+      <details><summary>⚡ Quanto tempo leva para gerar um baralho de flashcards?</summary><p>Segundos. Você escolhe a disciplina e o assunto, e o baralho vem pronto com pergunta, resposta e emojis — sem você digitar nada.</p></details>
+      <details><summary>🎨 Por que os flashcards vêm com emojis?</summary><p>Porque memória visual e memória verbal são canais diferentes. O emoji cria uma segunda âncora para a mesma informação — você fica com dois caminhos para resgatar o conteúdo na hora da prova.</p></details>
+      <details><summary>📚 Os flashcards seguem o meu edital?</summary><p>Sim. Você aponta o assunto do seu edital e a Maya gera no recorte que a sua banca cobra — não é card genérico de internet.</p></details>
+      <details><summary>🛡️ Existe garantia ou reembolso?</summary><p>Sim. Você tem 7 dias de garantia incondicional. Não gostou, devolvemos o valor integral, sem perguntas.</p></details>
+      <details><summary>📱 A plataforma funciona no celular e tablet?</summary><p>Funciona em qualquer dispositivo com navegador — celular, tablet ou computador. Sem instalar nada.</p></details>
+      <details><summary>💬 Existe suporte para dúvidas?</summary><p>Sim, suporte humano por e-mail e WhatsApp em horário comercial, além do chat 24h dentro da plataforma.</p></details>
+      <details><summary>📊 Posso acessar provas anteriores do meu concurso?</summary><p>Sim. O banco de questões traz provas anteriores da sua banca, e o Raio-X mostra o que mais se repete nelas.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 17. CTA FINAL -->
+<section class="final">
+  <div class="wrap">
+    <h2>Pare de montar material.<br>Comece a memorizar como a sua banca cobra.</h2>
+    <p class="lead">Seus baralhos prontos em segundos. Comece agora.</p>
+    <p style="margin-top:30px"><a href="#planos" class="btn">Quero acessar a DeepStudy agora</a></p>
+    <p class="legal">Você pode cancelar a qualquer momento pelo painel. Os resultados citados são individuais e dependem do tempo de estudo e dedicação de cada aluno. Este produto não garante aprovação.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a href="#">Empresa</a><a href="#">Privacidade</a><a href="#">Termos</a>
+    <p class="copy">DeepStudy.AI © 2026 — Todos os direitos reservados.</p>
+  </div>
+</footer>
+
+<script>
+  // contagem regressiva da barra de urgência
+  (function(){
+    var el = document.getElementById('clock');
+    var t = 14*60 + 37;
+    setInterval(function(){
+      if (t <= 0) { t = 14*60 + 37; }
+      t--;
+      var m = String(Math.floor(t/60)).padStart(2,'0');
+      var s = String(t%60).padStart(2,'0');
+      el.textContent = m + ':' + s;
+    }, 1000);
+  })();
+</script>
+
+</body>
+</html>
