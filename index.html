@@ -4,6 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DeepStudy.AI — Gerador de Flashcards Ilimitados para o AnkiDroid</title>
+<!-- Meta Pixel Code -->
+<script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window,document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1083649257004430');
+  fbq('track', 'PageView');
+</script>
+<!-- End Meta Pixel Code -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -234,6 +248,9 @@ footer a:hover{color:var(--txt)}
 </style>
 </head>
 <body>
+<noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id=1083649257004430&ev=PageView&noscript=1"
+  alt=""></noscript>
 
 <!-- 0. URGÊNCIA -->
 <div class="urgency">⚡ Oferta por tempo limitado — <b id="clock">14:37</b></div>
@@ -248,7 +265,7 @@ footer a:hover{color:var(--txt)}
       <a href="#depoimentos">Depoimentos</a>
       <a href="#planos">Planos</a>
     </div>
-    <a href="#planos" class="btn">Começar agora</a>
+    <a href="#planos" class="btn" data-track-checkout>Começar agora</a>
   </div>
 </nav>
 
@@ -260,7 +277,7 @@ footer a:hover{color:var(--txt)}
     <h1>Gerador de Flashcards Ilimitados para o <em>AnkiDroid</em></h1>
     <p class="lead">Adicione o PDF ou o assunto que você quer memorizar. A IA monta o baralho inteiro — perguntas e respostas com emojis para facilitar a memorização. Depois você envia para o AnkiDroid ou estuda direto na plataforma. Simples e prático.</p>
     <div class="hero-cta">
-      <a href="#planos" class="btn">Gerar meus flashcards agora</a>
+      <a href="#planos" class="btn" data-track-checkout>Gerar meus flashcards agora</a>
       <a href="#como" class="btn btn-ghost">Ver como funciona</a>
     </div>
     <p class="micro"><span>✓ Acesso imediato</span><span>✓ Cancele quando quiser</span></p>
@@ -487,7 +504,7 @@ footer a:hover{color:var(--txt)}
           <li>Banco de questões</li>
           <li>Métricas de desempenho</li>
         </ul>
-        <a href="#" class="btn btn-ghost btn-block">Quero ser aprovado</a>
+        <a href="https://pay.cakto.com.br/32vromm_654563" class="btn btn-ghost btn-block" data-track-checkout>Quero ser aprovado</a>
       </div>
 
       <div class="plan pop">
@@ -507,7 +524,7 @@ footer a:hover{color:var(--txt)}
           <li>Tutor Gemini Pro ilimitado</li>
           <li>1.000 questões de provas anteriores</li>
         </ul>
-        <a href="#" class="btn btn-block">Quero ser aprovado</a>
+        <a href="https://pay.cakto.com.br/3epkcd2_658166" class="btn btn-block" data-track-checkout>Quero ser aprovado</a>
       </div>
 
       <div class="plan elite">
@@ -527,7 +544,7 @@ footer a:hover{color:var(--txt)}
           <li>Tutor Gemini Pro ilimitado</li>
           <li>Métricas de desempenho</li>
         </ul>
-        <a href="#" class="btn btn-block">Quero ser aprovado</a>
+        <a href="https://pay.cakto.com.br/cdf3frg_656564" class="btn btn-block" data-track-checkout>Quero ser aprovado</a>
       </div>
 
     </div>
@@ -555,7 +572,7 @@ footer a:hover{color:var(--txt)}
   <div class="wrap">
     <h2>Pare de montar material.<br>Comece a memorizar como a sua banca cobra.</h2>
     <p class="lead">Seus baralhos prontos em segundos. Comece agora.</p>
-    <p style="margin-top:30px"><a href="#planos" class="btn">Quero acessar a DeepStudy agora</a></p>
+    <p style="margin-top:30px"><a href="#planos" class="btn" data-track-checkout>Quero acessar a DeepStudy agora</a></p>
     <p class="legal">Você pode cancelar a qualquer momento pelo painel. Os resultados citados são individuais e dependem do tempo de estudo e dedicação de cada aluno. Este produto não garante aprovação.</p>
   </div>
 </section>
@@ -580,6 +597,13 @@ footer a:hover{color:var(--txt)}
       el.textContent = m + ':' + s;
     }, 1000);
   })();
+
+  // registra a intenção de compra em todos os CTAs da página
+  document.addEventListener('click', function(event) {
+    if (event.target.closest('[data-track-checkout]')) {
+      fbq('track', 'InitiateCheckout');
+    }
+  });
 </script>
 
 </body>
